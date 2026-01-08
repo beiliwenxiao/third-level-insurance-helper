@@ -1,38 +1,32 @@
-# 三级等保
+# 三级等保小帮手
 
 #### 介绍
-二级等保/三级等保
+二级/三级等保
 可能会用到的代码，以及修改方法。
-
-#### 软件架构
-软件架构说明
-
-
-#### 安装教程
-
-1.  xxxx
-2.  xxxx
-3.  xxxx
+因为二级/三级等保，涉及的细节比较多和繁琐。
+同时，又经常会遇到老旧代码。因此很多繁琐的修改，是绕不过去的。
+所以结合自身实践，特别原创与整合了一些通用的方法。
+希望能对处理二级/三级等保有所帮助。
 
 #### 使用说明
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+1、JS
+
+1）vue2.7.18.js
+因为vue2.x 官方只更新到了2.7.16。仍然会有以下漏洞
+CVE-2024-9506: ReDoS vulnerability in vue package that is exploitable through inefficient regex evaluation in the parseHTML function
+
+所以，用kiro修改了一个尝试的版本。
+版本号改为vue2.7.18，本来想写17的，但是感觉18更吉利。
+
+2)json-validator.js
+用于处理使用低版本jquery (<= jquery-3.7.1.js ) 时，json的一些漏洞。
 
 #### 参与贡献
-
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+1、北里闻箫 
+https://blog.csdn.net/beiliwenxiao
+https://gitee.com/coderaaa/third-level-insurance-helper
 
 
-#### 特技
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+
