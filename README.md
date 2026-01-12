@@ -20,7 +20,21 @@ CVE-2024-9506: ReDoS vulnerability in vue package that is exploitable through in
 版本号改为vue2.7.18，本来想写17的，但是感觉18更吉利。
 
 2)json-validator.js
-用于处理使用低版本jquery (<= jquery-3.7.1.js ) 时，json的一些漏洞。
+用于处理json时的一些漏洞。
+如：DOM-based JSON注入漏洞。
+
+使用例子一：
+
+首先包含json-validator.js文件。
+<script src="__STATIC__/js/json-validator.js"></script>
+
+// 修复前（不安全）
+var info = JSON.parse($("#info").val().toString());
+var data = JSON.parse(JSON.stringify(obj));
+
+// 修复后（安全）
+var info = JsonValidator.safeParse($("#info").val().toString(), {});
+var data = JsonValidator.deepClone(obj, {});
 
 #### 参与贡献
 1、北里闻箫 
