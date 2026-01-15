@@ -216,20 +216,24 @@
 
         <h2>📋 目录结构</h2>
         <div class="code-block"><code>security/
-├── middleware/                          # 安全中间件目录
-│   ├── CacheControlMiddleware.php       # 缓存控制中间件
-│   ├── ContentTypeValidationMiddleware.php  # Content-Type 验证中间件
-│   ├── CorsMiddleware.php               # CORS 跨域中间件
-│   ├── CsrfMiddleware.php               # CSRF 防护中间件
-│   ├── ErrorSanitizationMiddleware.php  # 错误信息脱敏中间件
-│   ├── HostHeaderValidationMiddleware.php   # Host Header 验证中间件
-│   ├── HttpRequestNormalizationMiddleware.php  # HTTP 请求规范化中间件
-│   ├── HttpsRedirectMiddleware.php      # HTTPS 强制跳转中间件
-│   ├── InputFilterMiddleware.php        # 输入过滤中间件
-│   ├── ParamTypeValidationMiddleware.php    # 参数类型验证中间件
-│   ├── SecurityHeadersMiddleware.php    # 安全响应头中间件
-│   └── UrlPathValidationMiddleware.php  # URL 路径验证中间件
-├── security.php                         # 安全配置文件
+├── app/                                 # 应用目录
+│   ├── common/                          # 公共类目录
+│   │   └── SecurityHelper.php           # 安全助手类
+│   └── middleware/                      # 安全中间件目录
+│       ├── CacheControlMiddleware.php       # 缓存控制中间件
+│       ├── ContentTypeValidationMiddleware.php  # Content-Type 验证中间件
+│       ├── CorsMiddleware.php               # CORS 跨域中间件
+│       ├── CsrfMiddleware.php               # CSRF 防护中间件
+│       ├── ErrorSanitizationMiddleware.php  # 错误信息脱敏中间件
+│       ├── HostHeaderValidationMiddleware.php   # Host Header 验证中间件
+│       ├── HttpRequestNormalizationMiddleware.php  # HTTP 请求规范化中间件
+│       ├── HttpsRedirectMiddleware.php      # HTTPS 强制跳转中间件
+│       ├── InputFilterMiddleware.php        # 输入过滤中间件
+│       ├── ParamTypeValidationMiddleware.php    # 参数类型验证中间件
+│       ├── SecurityHeadersMiddleware.php    # 安全响应头中间件
+│       └── UrlPathValidationMiddleware.php  # URL 路径验证中间件
+├── config/                              # 配置目录
+│   └── security.php                     # 安全配置文件
 ├── middleware_usage_example.php         # 使用示例代码
 └── saveMiddlewareHelp.html             # 本使用说明文档</code></div>
 
@@ -383,13 +387,13 @@
         <div class="step">
             <span class="step-number">1</span>
             <strong>复制中间件文件</strong>
-            <p>将 <code>test/save/middleware/</code> 目录下的所有中间件文件复制到项目的 <code>app/middleware/</code> 目录</p>
+            <p>将 <code>security/app/middleware/</code> 目录下的所有中间件文件复制到项目的 <code>app/middleware/</code> 目录</p>
         </div>
         
         <div class="step">
             <span class="step-number">2</span>
             <strong>复制配置文件</strong>
-            <p>将 <code>test/save/security.php</code> 复制到项目的 <code>config/</code> 目录</p>
+            <p>将 <code>security/config/security.php</code> 复制到项目的 <code>config/</code> 目录</p>
         </div>
         
         <div class="step">
