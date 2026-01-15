@@ -10,7 +10,7 @@
 
 #### 使用说明
 
-1、JS
+1、js文件夹下
 
 1）vue2.7.18.js
 因为vue2.x 官方只更新到了2.7.16。仍然会有以下漏洞
@@ -36,10 +36,20 @@ var data = JSON.parse(JSON.stringify(obj));
 var info = JsonValidator.safeParse($("#info").val().toString(), {});
 var data = JsonValidator.deepClone(obj, {});
 
-#### 参与贡献
-1、北里闻箫 
-https://blog.csdn.net/beiliwenxiao
-https://gitee.com/coderaaa/third-level-insurance-helper
+2、secutiry文件夹下
+
+包含了12个中间件，专门处理安全问题。
+示例适用于 thinkPhp 6.x
+说明文档：saveMiddlewareHelp.html
+使用例子：middleware_usage_example.php
+
+
+
+
+
+
+
+
 
 
 

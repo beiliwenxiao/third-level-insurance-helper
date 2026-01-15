@@ -12,7 +12,8 @@
  * @author 北里闻箫
  * @date 2025-12-27
  * @blog https://blog.csdn.net/beiliwenxiao
- * @repository https://gitee.com/coderaaa/third-level-insurance-helper
+ * @repository https://github.com/beiliwenxiao/third-level-insurance-helper
+ * @repository1 https://gitee.com/coderaaa/third-level-insurance-helper
  **/
 (function (global, factory) {
   typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory() :

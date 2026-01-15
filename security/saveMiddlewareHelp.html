@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!--
+ * @author 北里闻箫(beiliwenxiao)
+ * @date 2026-01-15
+ * @blog https://blog.csdn.net/beiliwenxiao
+ * @repository https://github.com/beiliwenxiao/third-level-insurance-helper
+ * @repository1 https://gitee.com/coderaaa/third-level-insurance-helper
+-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安全中间件使用说明</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-left: 10px;
+            border-left: 4px solid #3498db;
+        }
+        
+        h3 {
+            color: #7f8c8d;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .middleware-list {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .middleware-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #3498db;
+            border-radius: 3px;
+        }
+        
+        .middleware-item h4 {
+            color: #2980b9;
+            margin-bottom: 8px;
+        }
+        
+        .middleware-item p {
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .code-block code {
+            color: #ecf0f1;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 3px;
+        }
+        
+        .warning strong {
+            color: #856404;
+        }
+        
+        .info {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 3px;
+        }
+        
+        .info strong {
+            color: #0c5460;
+        }
+        
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 3px;
+        }
+        
+        .success strong {
+            color: #155724;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        table th {
+            background: #3498db;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        table td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .step {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #28a745;
+            color: white;
+            text-align: center;
+            line-height: 30px;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ 安全中间件使用说明</h1>
+        
+        <div class="info">
+            <strong>📌 说明:</strong> 本文档详细介绍了项目中所有安全相关中间件的功能、配置方法和使用示例。
+            <br />本安全中间件系列，适用于ThinkPHP 6.x 版本。其他版本或框架，稍作调整也可使用。
+            <br />本安全中间件仅用于学习和测试使用，请勿用于生产环境。
+            <br />使用本安全中间件产生的问题自行负责。
+            <br />
+        </div>
+
+        <h2>📋 目录结构</h2>
+        <div class="code-block"><code>security/
+├── middleware/                          # 安全中间件目录
+│   ├── CacheControlMiddleware.php       # 缓存控制中间件
+│   ├── ContentTypeValidationMiddleware.php  # Content-Type 验证中间件
+│   ├── CorsMiddleware.php               # CORS 跨域中间件
+│   ├── CsrfMiddleware.php               # CSRF 防护中间件
+│   ├── ErrorSanitizationMiddleware.php  # 错误信息脱敏中间件
+│   ├── HostHeaderValidationMiddleware.php   # Host Header 验证中间件
+│   ├── HttpRequestNormalizationMiddleware.php  # HTTP 请求规范化中间件
+│   ├── HttpsRedirectMiddleware.php      # HTTPS 强制跳转中间件
+│   ├── InputFilterMiddleware.php        # 输入过滤中间件
+│   ├── ParamTypeValidationMiddleware.php    # 参数类型验证中间件
+│   ├── SecurityHeadersMiddleware.php    # 安全响应头中间件
+│   └── UrlPathValidationMiddleware.php  # URL 路径验证中间件
+├── security.php                         # 安全配置文件
+├── middleware_usage_example.php         # 使用示例代码
+└── saveMiddlewareHelp.html             # 本使用说明文档</code></div>
+
+        <h2>🔐 中间件列表</h2>
+        
+        <div class="middleware-list">
+            <div class="middleware-item">
+                <h4>1. InputFilterMiddleware - 输入过滤中间件</h4>
+                <p><strong>功能:</strong> 检测和阻止 SQL 注入攻击和 XSS 跨站脚本攻击</p>
+                <p><strong>防护:</strong> SQL 注入、XSS 攻击、参数名注入</p>
+                <p><strong>配置项:</strong> security.xss_filter_whitelist (允许 HTML 的字段白名单)</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>2. CsrfMiddleware - CSRF 防护中间件</h4>
+                <p><strong>功能:</strong> 防止跨站请求伪造攻击</p>
+                <p><strong>防护:</strong> CSRF 攻击</p>
+                <p><strong>配置项:</strong> security.csrf_except (排除 CSRF 验证的路由)</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>3. CorsMiddleware - CORS 跨域中间件</h4>
+                <p><strong>功能:</strong> 实现严格的 CORS 白名单验证</p>
+                <p><strong>防护:</strong> 未授权的跨域访问</p>
+                <p><strong>配置项:</strong> security.cors_whitelist (允许跨域的域名白名单)</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>4. SecurityHeadersMiddleware - 安全响应头中间件</h4>
+                <p><strong>功能:</strong> 添加安全相关的 HTTP 响应头</p>
+                <p><strong>防护:</strong> 点击劫持、XSS、内容类型嗅探、SSL 剥离</p>
+                <p><strong>响应头:</strong> X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, CSP, HSTS</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>5. CacheControlMiddleware - 缓存控制中间件</h4>
+                <p><strong>功能:</strong> 为敏感页面设置严格的缓存控制策略</p>
+                <p><strong>防护:</strong> 敏感信息缓存泄露</p>
+                <p><strong>配置项:</strong> security.no_cache_patterns (禁用缓存的路由模式)</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>6. HttpsRedirectMiddleware - HTTPS 强制跳转中间件</h4>
+                <p><strong>功能:</strong> 强制所有 HTTP 请求重定向到 HTTPS</p>
+                <p><strong>防护:</strong> 中间人攻击、数据窃听</p>
+                <p><strong>配置项:</strong> security.force_https, security.hsts</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>7. HostHeaderValidationMiddleware - Host Header 验证中间件</h4>
+                <p><strong>功能:</strong> 验证 Host 头,防止 Host Header 注入攻击</p>
+                <p><strong>防护:</strong> 密码重置链接投毒、缓存投毒、SSRF 攻击</p>
+                <p><strong>配置项:</strong> security.allowed_hosts, security.host_strict_mode</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>8. HttpRequestNormalizationMiddleware - HTTP 请求规范化中间件</h4>
+                <p><strong>功能:</strong> 防止 HTTP 请求走私攻击</p>
+                <p><strong>防护:</strong> HTTP Request Smuggling、客户端反同步攻击</p>
+                <p><strong>检测:</strong> Content-Length 和 Transfer-Encoding 冲突</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>9. UrlPathValidationMiddleware - URL 路径验证中间件</h4>
+                <p><strong>功能:</strong> 验证 URL 路径格式,防止路径注入</p>
+                <p><strong>防护:</strong> 模板注入、路径遍历</p>
+                <p><strong>检测:</strong> 模板语法、危险字符、非法格式</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>10. ContentTypeValidationMiddleware - Content-Type 验证中间件</h4>
+                <p><strong>功能:</strong> 自动检测和设置正确的 Content-Type 响应头</p>
+                <p><strong>防护:</strong> Content-Type 不匹配导致的安全问题</p>
+                <p><strong>支持:</strong> JSON、HTML、XML 自动检测</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>11. ErrorSanitizationMiddleware - 错误信息脱敏中间件</h4>
+                <p><strong>功能:</strong> 在生产环境中脱敏错误信息</p>
+                <p><strong>防护:</strong> 敏感信息泄露(内网 IP、文件路径、SQL 语句)</p>
+                <p><strong>配置项:</strong> security.sanitize_errors</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>12. ParamTypeValidationMiddleware - 参数类型验证中间件</h4>
+                <p><strong>功能:</strong> 自动检测和转换整数类型参数</p>
+                <p><strong>防护:</strong> 类型混淆攻击、SQL 注入</p>
+                <p><strong>验证:</strong> 整数参数、范围验证、枚举值验证</p>
+            </div>
+        </div>
+
+        <h2>⚙️ 配置步骤</h2>
+        
+        <div class="step">
+            <span class="step-number">1</span>
+            <strong>复制中间件文件</strong>
+            <p>将 <code>test/save/middleware/</code> 目录下的所有中间件文件复制到项目的 <code>app/middleware/</code> 目录</p>
+        </div>
+        
+        <div class="step">
+            <span class="step-number">2</span>
+            <strong>复制配置文件</strong>
+            <p>将 <code>test/save/security.php</code> 复制到项目的 <code>config/</code> 目录</p>
+        </div>
+        
+        <div class="step">
+            <span class="step-number">3</span>
+            <strong>配置全局中间件</strong>
+            <p>编辑 <code>app/middleware.php</code> 文件,添加需要的中间件</p>
+        </div>
+        
+        <div class="code-block"><code>&lt;?php
+// app/middleware.php
+return [
+    // 按执行顺序排列
+    \app\middleware\HttpsRedirectMiddleware::class,
+    \app\middleware\HostHeaderValidationMiddleware::class,
+    \app\middleware\HttpRequestNormalizationMiddleware::class,
+    \app\middleware\UrlPathValidationMiddleware::class,
+    \app\middleware\InputFilterMiddleware::class,
+    \app\middleware\CorsMiddleware::class,
+    \app\middleware\CsrfMiddleware::class,
+    \app\middleware\ParamTypeValidationMiddleware::class,
+    \app\middleware\SecurityHeadersMiddleware::class,
+    \app\middleware\CacheControlMiddleware::class,
+    \app\middleware\ContentTypeValidationMiddleware::class,
+    \app\middleware\ErrorSanitizationMiddleware::class,
+];</code></div>
+        
+        <div class="step">
+            <span class="step-number">5</span>
+            <strong>配置安全选项</strong>
+            <p>编辑 <code>config/security.php</code> 文件,根据项目需求调整配置</p>
+        </div>
+
+        <h2>🎯 使用示例</h2>
+        
+        <h3>1. 在表单中使用 CSRF Token</h3>
+        <div class="code-block"><code>&lt;form action="/admin/user/delete" method="post"&gt;
+    &lt;!-- 添加 CSRF Token --&gt;
+    &lt;input type="hidden" name="_token" 
+           value="&lt;?php echo \app\middleware\CsrfMiddleware::generateToken(); ?&gt;"&gt;
+    
+    &lt;input type="text" name="id" value="1"&gt;
+    &lt;button type="submit"&gt;删除&lt;/button&gt;
+&lt;/form&gt;</code></div>
+
+        <h3>2. 在 AJAX 请求中使用 CSRF Token</h3>
+        <div class="code-block"><code>// 方法 1: 在请求头中添加
+fetch('/admin/user/delete', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': '&lt;?php echo \app\middleware\CsrfMiddleware::getToken(); ?&gt;'
+    },
+    body: JSON.stringify({ id: 1 })
+});
+
+// 方法 2: 在请求参数中添加
+$.ajax({
+    url: '/admin/user/delete',
+    type: 'POST',
+    data: {
+        id: 1,
+        _token: '&lt;?php echo \app\middleware\CsrfMiddleware::getToken(); ?&gt;'
+    }
+});</code></div>
+
+        <h3>3. 为特定路由添加中间件</h3>
+        <div class="code-block"><code>// route/app.php
+use think\facade\Route;
+
+// 为管理后台添加 CSRF 保护
+Route::group('admin', function () {
+    Route::get('index', 'admin/Index/index');
+    Route::post('login', 'admin/Login/login');
+})-&gt;middleware(['Csrf', 'SecurityHeaders']);
+
+// 为 API 添加 CORS 支持
+Route::group('api', function () {
+    Route::get('goods/list', 'api/Goods/list');
+})-&gt;middleware(['Cors']);</code></div>
+
+        <h3>4. 在控制器中使用中间件</h3>
+        <div class="code-block"><code>namespace app\admin\controller;
+
+use app\Controller;
+
+class User extends Controller
+{
+    // 定义中间件
+    protected $middleware = [
+        'Csrf' =&gt; ['except' =&gt; ['login']],  // 登录不需要 CSRF
+        'SecurityHeaders',
+    ];
+    
+    public function delete()
+    {
+        // 删除逻辑
+        return json(['code' =&gt; 0, 'msg' =&gt; '删除成功']);
+    }
+}</code></div>
+
+        <h2>📝 配置说明</h2>
+        
+        <h3>CORS 白名单配置</h3>
+        <div class="code-block"><code>// config/security.php
+'cors_whitelist' =&gt; [
+    'https://www.yourdomain.com',      // 生产环境
+    'http://localhost:8080',            // 开发环境
+]</code></div>
+
+        <h3>CSRF 排除路由配置</h3>
+        <div class="code-block"><code>'csrf_except' =&gt; [
+    'api/*',        // API 路由(使用 Token 认证)
+    'merchant_api/*',    // 商家 API
+    'pay/*',        // 支付回调
+    'webhook/*',    // 第三方回调
+]</code></div>
+
+        <h3>缓存控制配置</h3>
+        <div class="code-block"><code>'no_cache_patterns' =&gt; [
+    '/admin/',      // 管理后台
+    '/merchant/',       // 商家后台
+    '/api/member/', // 会员相关 API
+    '/api/order/',  // 订单相关 API
+]</code></div>
+
+        <h3>XSS 过滤白名单配置</h3>
+        <div class="code-block"><code>'xss_filter_whitelist' =&gt; [
+    'goods_content',    // 商品详情(富文本)
+    'article_content',  // 文章内容
+    'description',      // 描述字段
+]</code></div>
+
+        <h2>⚠️ 注意事项</h2>
+        
+        <div class="warning">
+            <strong>⚠️ 重要:</strong>
+            <ul>
+                <li>中间件的执行顺序很重要,请按照推荐顺序配置</li>
+                <li>HTTPS 强制跳转中间件应该放在最前面</li>
+                <li>错误信息脱敏中间件应该放在最后面</li>
+                <li>生产环境务必启用 <code>force_https</code> 和 <code>sanitize_errors</code></li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ CSRF 保护:</strong>
+            <ul>
+                <li>所有 POST/PUT/DELETE 请求都需要 CSRF Token</li>
+                <li>API 路由通常使用 Token 认证,可以排除 CSRF 验证</li>
+                <li>支付回调等第三方接口无法携带 CSRF Token,需要排除</li>
+            </ul>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ CORS 配置:</strong>
+            <ul>
+                <li>只添加可信的域名到白名单</li>
+                <li>不要使用通配符 <code>*</code></li>
+                <li>开发环境的域名应该通过 <code>env('APP_DEBUG')</code> 条件添加</li>
+            </ul>
+        </div>
+
+        <h2>🔍 故障排查</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>问题</th>
+                    <th>可能原因</th>
+                    <th>解决方案</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>CSRF Token 验证失败</td>
+                    <td>表单未包含 Token / Session 失效</td>
+                    <td>检查表单是否包含 _token 字段,检查 Session 配置</td>
+                </tr>
+                <tr>
+                    <td>CORS 跨域请求被拒绝</td>
+                    <td>Origin 不在白名单中</td>
+                    <td>将请求来源域名添加到 cors_whitelist</td>
+                </tr>
+                <tr>
+                    <td>输入过滤误报</td>
+                    <td>合法内容被识别为攻击</td>
+                    <td>将字段添加到 xss_filter_whitelist 或调整检测规则</td>
+                </tr>
+                <tr>
+                    <td>缓存控制不生效</td>
+                    <td>路由不匹配 / 其他中间件覆盖</td>
+                    <td>检查路由模式匹配,调整中间件顺序</td>
+                </tr>
+                <tr>
+                    <td>HTTPS 跳转循环</td>
+                    <td>反向代理配置问题</td>
+                    <td>配置 trusted_proxies,检查 X-Forwarded-Proto 头</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>📊 安全日志</h2>
+        
+        <div class="info">
+            <strong>📁 日志位置:</strong> <code>runtime/log/security/</code>
+        </div>
+        
+        <h3>查看安全日志</h3>
+        <div class="code-block"><code># 查看 SQL 注入尝试
+tail -f runtime/log/security/202501.log | grep "SQL Injection"
+
+# 查看 XSS 攻击尝试
+tail -f runtime/log/security/202501.log | grep "XSS attempt"
+
+# 查看 CSRF 攻击尝试
+tail -f runtime/log/security/202501.log | grep "CSRF"
+
+# 查看所有安全事件
+tail -f runtime/log/security/202501.log</code></div>
+
+        <h2>✅ 最佳实践</h2>
+        
+        <div class="success">
+            <strong>✅ 推荐做法:</strong>
+            <ol>
+                <li><strong>分层防护:</strong> 使用多个中间件形成纵深防御</li>
+                <li><strong>最小权限:</strong> 只开放必要的跨域域名和排除路由</li>
+                <li><strong>定期审计:</strong> 定期检查安全日志,发现异常访问</li>
+                <li><strong>及时更新:</strong> 关注安全漏洞,及时更新中间件</li>
+                <li><strong>测试验证:</strong> 在测试环境充分测试后再部署到生产环境</li>
+                <li><strong>监控告警:</strong> 配置日志监控,异常情况及时告警</li>
+                <li><strong>文档维护:</strong> 记录配置变更,便于问题排查</li>
+            </ol>
+        </div>
+
+        <h2>📚 参考资料</h2>
+        
+        <ul>
+            <li><a href="https://www.kancloud.cn/manual/thinkphp6_0/1037493" target="_blank">ThinkPHP 6.0 中间件文档</a></li>
+            <li><a href="https://owasp.org/www-project-top-ten/" target="_blank">OWASP Top 10 安全风险</a></li>
+            <li><a href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/CSP" target="_blank">MDN - 内容安全策略 (CSP)</a></li>
+            <li><a href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/CORS" target="_blank">MDN - 跨源资源共享 (CORS)</a></li>
+        </ul>
+
+        <div class="info" style="margin-top: 40px;">
+            <strong>💡 提示:</strong> 如有任何问题或建议,请查看 <code>/security/middleware_usage_example.php</code> 获取更多代码示例。
+            <br><br>
+            <strong>📝 版权信息:</strong><br>
+            @author 北里闻箫(beiliwenxiao)<br>
+            @date 2026-01-15<br>
+            @blog <a href="https://blog.csdn.net/beiliwenxiao" target="_blank">https://blog.csdn.net/beiliwenxiao</a><br>
+            @repository <a href="https://github.com/beiliwenxiao/third-level-insurance-helper" target="_blank">https://github.com/beiliwenxiao/third-level-insurance-helper</a>
+            @repository1 <a href="https://gitee.com/coderaaa/third-level-insurance-helper" target="_blank">https://gitee.com/coderaaa/third-level-insurance-helper</a>
+        </div>
+    </div>
+</body>
+</html>
