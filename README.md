@@ -43,6 +43,53 @@ var data = JsonValidator.deepClone(obj, {});
 说明文档：saveMiddlewareHelp.html
 使用例子：middleware_usage_example.php
 
+---
+
+# Cybersecurity Level Protection Helper
+
+#### Introduction
+Level 2/Level 3 Cybersecurity Protection
+This repository contains code and modification methods that may be useful for compliance.
+Since Level 2/Level 3 cybersecurity protection involves many detailed and tedious requirements,
+and often deals with legacy code, many cumbersome modifications are unavoidable.
+Therefore, based on practical experience, this project provides original and integrated common methods.
+Hope this helps with Level 2/Level 3 cybersecurity protection compliance.
+
+#### Usage Instructions
+
+1. js folder
+
+1) vue2.7.18.js
+Since Vue 2.x official updates only reached 2.7.16, the following vulnerability still exists:
+CVE-2024-9506: ReDoS vulnerability in vue package that is exploitable through inefficient regex evaluation in the parseHTML function
+
+Therefore, a patched version was created using Kiro.
+The version number is changed to vue2.7.18 (originally wanted to use 17, but 18 is more auspicious).
+
+2) json-validator.js
+Used to handle various JSON-related vulnerabilities.
+For example: DOM-based JSON injection vulnerabilities.
+
+Usage Example:
+
+First, include the json-validator.js file.
+<script src="__STATIC__/js/json-validator.js"></script>
+
+// Before fix (unsafe)
+var info = JSON.parse($("#info").val().toString());
+var data = JSON.parse(JSON.stringify(obj));
+
+// After fix (safe)
+var info = JsonValidator.safeParse($("#info").val().toString(), {});
+var data = JsonValidator.deepClone(obj, {});
+
+2. security folder
+
+Contains 12 middleware components specifically designed to handle security issues.
+Examples are applicable to ThinkPHP 6.x
+Documentation: saveMiddlewareHelp.html
+Usage example: middleware_usage_example.php
+
 
 
 
