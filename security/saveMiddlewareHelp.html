@@ -199,11 +199,19 @@
         <h1>🛡️ 安全中间件使用说明</h1>
         
         <div class="info">
-            <strong>📌 说明:</strong> 本文档详细介绍了项目中所有安全相关中间件的功能、配置方法和使用示例。
-            <br />本安全中间件系列，适用于ThinkPHP 6.x 版本。其他版本或框架，稍作调整也可使用。
-            <br />本安全中间件仅用于学习和测试使用，请勿用于生产环境。
-            <br />使用本安全中间件产生的问题自行负责。
-            <br />
+            <strong>📌 文档说明:</strong> 本文档详细介绍了项目中所有安全相关中间件的功能、配置方法和使用示例。
+            <br /><strong>适用范围:</strong> 本安全中间件系列专为 ThinkPHP 6.x 版本设计,其他版本或框架可参考实现思路并适当调整。
+        </div>
+        
+        <div class="warning">
+            <strong>⚠️ 免责声明:</strong>
+            <ul>
+                <li>本中间件系列仅供学习、研究和测试使用</li>
+                <li>使用前请在测试环境充分验证,确保符合您的业务需求</li>
+                <li>生产环境使用前建议进行安全审计和压力测试</li>
+                <li>使用本中间件产生的任何问题,作者不承担任何责任</li>
+                <li>建议根据实际业务场景调整安全策略和配置参数</li>
+            </ul>
         </div>
 
         <h2>📋 目录结构</h2>
@@ -225,93 +233,150 @@
 ├── middleware_usage_example.php         # 使用示例代码
 └── saveMiddlewareHelp.html             # 本使用说明文档</code></div>
 
-        <h2>🔐 中间件列表</h2>
+        <h2>🔐 中间件列表(按执行顺序)</h2>
+        
+        <div class="warning">
+            <strong>⚠️ 重要提示:</strong> 中间件的执行顺序至关重要!以下顺序经过精心设计,确保安全防护的有效性。请严格按照此顺序配置。
+        </div>
         
         <div class="middleware-list">
             <div class="middleware-item">
-                <h4>1. InputFilterMiddleware - 输入过滤中间件</h4>
-                <p><strong>功能:</strong> 检测和阻止 SQL 注入攻击和 XSS 跨站脚本攻击</p>
-                <p><strong>防护:</strong> SQL 注入、XSS 攻击、参数名注入</p>
-                <p><strong>配置项:</strong> security.xss_filter_whitelist (允许 HTML 的字段白名单)</p>
-            </div>
-            
-            <div class="middleware-item">
-                <h4>2. CsrfMiddleware - CSRF 防护中间件</h4>
-                <p><strong>功能:</strong> 防止跨站请求伪造攻击</p>
-                <p><strong>防护:</strong> CSRF 攻击</p>
-                <p><strong>配置项:</strong> security.csrf_except (排除 CSRF 验证的路由)</p>
-            </div>
-            
-            <div class="middleware-item">
-                <h4>3. CorsMiddleware - CORS 跨域中间件</h4>
-                <p><strong>功能:</strong> 实现严格的 CORS 白名单验证</p>
-                <p><strong>防护:</strong> 未授权的跨域访问</p>
-                <p><strong>配置项:</strong> security.cors_whitelist (允许跨域的域名白名单)</p>
-            </div>
-            
-            <div class="middleware-item">
-                <h4>4. SecurityHeadersMiddleware - 安全响应头中间件</h4>
-                <p><strong>功能:</strong> 添加安全相关的 HTTP 响应头</p>
-                <p><strong>防护:</strong> 点击劫持、XSS、内容类型嗅探、SSL 剥离</p>
-                <p><strong>响应头:</strong> X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, CSP, HSTS</p>
-            </div>
-            
-            <div class="middleware-item">
-                <h4>5. CacheControlMiddleware - 缓存控制中间件</h4>
-                <p><strong>功能:</strong> 为敏感页面设置严格的缓存控制策略</p>
-                <p><strong>防护:</strong> 敏感信息缓存泄露</p>
-                <p><strong>配置项:</strong> security.no_cache_patterns (禁用缓存的路由模式)</p>
-            </div>
-            
-            <div class="middleware-item">
-                <h4>6. HttpsRedirectMiddleware - HTTPS 强制跳转中间件</h4>
+                <h4>1. HttpsRedirectMiddleware - HTTPS 强制跳转中间件</h4>
                 <p><strong>功能:</strong> 强制所有 HTTP 请求重定向到 HTTPS</p>
                 <p><strong>防护:</strong> 中间人攻击、数据窃听</p>
                 <p><strong>配置项:</strong> security.force_https, security.hsts</p>
+                <p><strong>执行时机:</strong> 最先执行,确保后续所有操作都在 HTTPS 下进行</p>
             </div>
             
             <div class="middleware-item">
-                <h4>7. HostHeaderValidationMiddleware - Host Header 验证中间件</h4>
+                <h4>2. HostHeaderValidationMiddleware - Host Header 验证中间件</h4>
                 <p><strong>功能:</strong> 验证 Host 头,防止 Host Header 注入攻击</p>
                 <p><strong>防护:</strong> 密码重置链接投毒、缓存投毒、SSRF 攻击</p>
                 <p><strong>配置项:</strong> security.allowed_hosts, security.host_strict_mode</p>
+                <p><strong>执行时机:</strong> 在处理请求前验证请求来源的合法性</p>
             </div>
             
             <div class="middleware-item">
-                <h4>8. HttpRequestNormalizationMiddleware - HTTP 请求规范化中间件</h4>
+                <h4>3. HttpRequestNormalizationMiddleware - HTTP 请求规范化中间件</h4>
                 <p><strong>功能:</strong> 防止 HTTP 请求走私攻击</p>
                 <p><strong>防护:</strong> HTTP Request Smuggling、客户端反同步攻击</p>
                 <p><strong>检测:</strong> Content-Length 和 Transfer-Encoding 冲突</p>
+                <p><strong>执行时机:</strong> 在解析请求内容前规范化请求格式</p>
             </div>
             
             <div class="middleware-item">
-                <h4>9. UrlPathValidationMiddleware - URL 路径验证中间件</h4>
+                <h4>4. UrlPathValidationMiddleware - URL 路径验证中间件</h4>
                 <p><strong>功能:</strong> 验证 URL 路径格式,防止路径注入</p>
                 <p><strong>防护:</strong> 模板注入、路径遍历</p>
                 <p><strong>检测:</strong> 模板语法、危险字符、非法格式</p>
+                <p><strong>执行时机:</strong> 在路由解析前验证 URL 路径的安全性</p>
             </div>
             
             <div class="middleware-item">
-                <h4>10. ContentTypeValidationMiddleware - Content-Type 验证中间件</h4>
-                <p><strong>功能:</strong> 自动检测和设置正确的 Content-Type 响应头</p>
-                <p><strong>防护:</strong> Content-Type 不匹配导致的安全问题</p>
-                <p><strong>支持:</strong> JSON、HTML、XML 自动检测</p>
+                <h4>5. InputFilterMiddleware - 输入过滤中间件</h4>
+                <p><strong>功能:</strong> 检测和阻止 SQL 注入攻击和 XSS 跨站脚本攻击</p>
+                <p><strong>防护:</strong> SQL 注入、XSS 攻击、参数名注入</p>
+                <p><strong>配置项:</strong> security.xss_filter_whitelist (允许 HTML 的字段白名单)</p>
+                <p><strong>执行时机:</strong> 在业务逻辑处理前过滤所有输入数据</p>
             </div>
             
             <div class="middleware-item">
-                <h4>11. ErrorSanitizationMiddleware - 错误信息脱敏中间件</h4>
-                <p><strong>功能:</strong> 在生产环境中脱敏错误信息</p>
-                <p><strong>防护:</strong> 敏感信息泄露(内网 IP、文件路径、SQL 语句)</p>
-                <p><strong>配置项:</strong> security.sanitize_errors</p>
+                <h4>6. CorsMiddleware - CORS 跨域中间件</h4>
+                <p><strong>功能:</strong> 实现严格的 CORS 白名单验证</p>
+                <p><strong>防护:</strong> 未授权的跨域访问</p>
+                <p><strong>配置项:</strong> security.cors_whitelist (允许跨域的域名白名单)</p>
+                <p><strong>执行时机:</strong> 在处理跨域请求前验证来源域名</p>
             </div>
             
             <div class="middleware-item">
-                <h4>12. ParamTypeValidationMiddleware - 参数类型验证中间件</h4>
+                <h4>7. CsrfMiddleware - CSRF 防护中间件</h4>
+                <p><strong>功能:</strong> 防止跨站请求伪造攻击</p>
+                <p><strong>防护:</strong> CSRF 攻击</p>
+                <p><strong>配置项:</strong> security.csrf_except (排除 CSRF 验证的路由)</p>
+                <p><strong>执行时机:</strong> 在执行状态变更操作前验证请求的合法性</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>8. ParamTypeValidationMiddleware - 参数类型验证中间件</h4>
                 <p><strong>功能:</strong> 自动检测和转换整数类型参数</p>
                 <p><strong>防护:</strong> 类型混淆攻击、SQL 注入</p>
                 <p><strong>验证:</strong> 整数参数、范围验证、枚举值验证</p>
+                <p><strong>执行时机:</strong> 在业务逻辑使用参数前验证参数类型</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>9. SecurityHeadersMiddleware - 安全响应头中间件</h4>
+                <p><strong>功能:</strong> 添加安全相关的 HTTP 响应头</p>
+                <p><strong>防护:</strong> 点击劫持、XSS、内容类型嗅探、SSL 剥离</p>
+                <p><strong>响应头:</strong> X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, CSP, HSTS</p>
+                <p><strong>执行时机:</strong> 在返回响应前添加安全响应头</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>10. CacheControlMiddleware - 缓存控制中间件</h4>
+                <p><strong>功能:</strong> 为敏感页面设置严格的缓存控制策略</p>
+                <p><strong>防护:</strong> 敏感信息缓存泄露</p>
+                <p><strong>配置项:</strong> security.no_cache_patterns (禁用缓存的路由模式)</p>
+                <p><strong>执行时机:</strong> 在返回响应前设置缓存策略</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>11. ContentTypeValidationMiddleware - Content-Type 验证中间件</h4>
+                <p><strong>功能:</strong> 自动检测和设置正确的 Content-Type 响应头</p>
+                <p><strong>防护:</strong> Content-Type 不匹配导致的安全问题</p>
+                <p><strong>支持:</strong> JSON、HTML、XML 自动检测</p>
+                <p><strong>执行时机:</strong> 在返回响应前验证和设置 Content-Type</p>
+            </div>
+            
+            <div class="middleware-item">
+                <h4>12. ErrorSanitizationMiddleware - 错误信息脱敏中间件</h4>
+                <p><strong>功能:</strong> 在生产环境中脱敏错误信息</p>
+                <p><strong>防护:</strong> 敏感信息泄露(内网 IP、文件路径、SQL 语句)</p>
+                <p><strong>配置项:</strong> security.sanitize_errors</p>
+                <p><strong>执行时机:</strong> 最后执行,确保所有错误信息都被脱敏处理</p>
             </div>
         </div>
+        
+        <div class="info">
+            <strong>💡 执行顺序说明:</strong>
+            <ul>
+                <li><strong>请求阶段(1-8):</strong> 从外到内逐层验证和过滤请求</li>
+                <li><strong>响应阶段(9-12):</strong> 从内到外逐层处理和保护响应</li>
+                <li><strong>顺序原则:</strong> 先验证请求合法性,再过滤危险内容,最后保护响应安全</li>
+            </ul>
+        </div>
+        
+        <h3>中间件执行流程</h3>
+        <div class="code-block"><code>请求流向:
+客户端请求
+    ↓
+1. HttpsRedirect          → 强制 HTTPS
+    ↓
+2. HostHeaderValidation   → 验证 Host 头
+    ↓
+3. HttpRequestNormalization → 规范化请求
+    ↓
+4. UrlPathValidation      → 验证 URL 路径
+    ↓
+5. InputFilter            → 过滤危险输入
+    ↓
+6. Cors                   → 跨域验证
+    ↓
+7. Csrf                   → CSRF 验证
+    ↓
+8. ParamTypeValidation    → 参数类型验证
+    ↓
+【业务逻辑处理】
+    ↓
+9. SecurityHeaders        → 添加安全响应头
+    ↓
+10. CacheControl          → 设置缓存策略
+    ↓
+11. ContentTypeValidation → 验证 Content-Type
+    ↓
+12. ErrorSanitization     → 脱敏错误信息
+    ↓
+返回响应给客户端</code></div>
 
         <h2>⚙️ 配置步骤</h2>
         
@@ -329,26 +394,52 @@
         
         <div class="step">
             <span class="step-number">3</span>
+            <strong>配置中间件别名(可选)</strong>
+            <p>编辑 <code>config/middleware.php</code> 文件,为中间件定义别名,方便在路由中使用</p>
+        </div>
+        
+        <div class="code-block"><code>&lt;?php
+// config/middleware.php
+return [
+    'alias' => [
+        'InputFilter' => \app\middleware\InputFilterMiddleware::class,
+        'Csrf' => \app\middleware\CsrfMiddleware::class,
+        'Cors' => \app\middleware\CorsMiddleware::class,
+        'SecurityHeaders' => \app\middleware\SecurityHeadersMiddleware::class,
+        'CacheControl' => \app\middleware\CacheControlMiddleware::class,
+        'HttpsRedirect' => \app\middleware\HttpsRedirectMiddleware::class,
+        'HostHeaderValidation' => \app\middleware\HostHeaderValidationMiddleware::class,
+        'HttpRequestNormalization' => \app\middleware\HttpRequestNormalizationMiddleware::class,
+        'UrlPathValidation' => \app\middleware\UrlPathValidationMiddleware::class,
+        'ContentTypeValidation' => \app\middleware\ContentTypeValidationMiddleware::class,
+        'ErrorSanitization' => \app\middleware\ErrorSanitizationMiddleware::class,
+        'ParamTypeValidation' => \app\middleware\ParamTypeValidationMiddleware::class,
+    ],
+];</code></div>
+        
+        <div class="step">
+            <span class="step-number">4</span>
             <strong>配置全局中间件</strong>
-            <p>编辑 <code>app/middleware.php</code> 文件,添加需要的中间件</p>
+            <p>编辑 <code>app/middleware.php</code> 文件,按照推荐顺序添加中间件</p>
         </div>
         
         <div class="code-block"><code>&lt;?php
 // app/middleware.php
 return [
-    // 按执行顺序排列
-    \app\middleware\HttpsRedirectMiddleware::class,
-    \app\middleware\HostHeaderValidationMiddleware::class,
-    \app\middleware\HttpRequestNormalizationMiddleware::class,
-    \app\middleware\UrlPathValidationMiddleware::class,
-    \app\middleware\InputFilterMiddleware::class,
-    \app\middleware\CorsMiddleware::class,
-    \app\middleware\CsrfMiddleware::class,
-    \app\middleware\ParamTypeValidationMiddleware::class,
-    \app\middleware\SecurityHeadersMiddleware::class,
-    \app\middleware\CacheControlMiddleware::class,
-    \app\middleware\ContentTypeValidationMiddleware::class,
-    \app\middleware\ErrorSanitizationMiddleware::class,
+    // 全局中间件(按执行顺序排列)
+    // ⚠️ 注意:顺序很重要!
+    \app\middleware\HttpsRedirectMiddleware::class,           // 1. HTTPS 强制跳转
+    \app\middleware\HostHeaderValidationMiddleware::class,    // 2. Host Header 验证
+    \app\middleware\HttpRequestNormalizationMiddleware::class,// 3. HTTP 请求规范化
+    \app\middleware\UrlPathValidationMiddleware::class,       // 4. URL 路径验证
+    \app\middleware\InputFilterMiddleware::class,             // 5. 输入过滤
+    \app\middleware\CorsMiddleware::class,                    // 6. CORS 跨域
+    \app\middleware\CsrfMiddleware::class,                    // 7. CSRF 防护
+    \app\middleware\ParamTypeValidationMiddleware::class,     // 8. 参数类型验证
+    \app\middleware\SecurityHeadersMiddleware::class,         // 9. 安全响应头
+    \app\middleware\CacheControlMiddleware::class,            // 10. 缓存控制
+    \app\middleware\ContentTypeValidationMiddleware::class,   // 11. Content-Type 验证
+    \app\middleware\ErrorSanitizationMiddleware::class,       // 12. 错误信息脱敏
 ];</code></div>
         
         <div class="step">
@@ -436,18 +527,18 @@ class User extends Controller
 
         <h3>CSRF 排除路由配置</h3>
         <div class="code-block"><code>'csrf_except' =&gt; [
-    'api/*',        // API 路由(使用 Token 认证)
-    'merchant_api/*',    // 商家 API
-    'pay/*',        // 支付回调
-    'webhook/*',    // 第三方回调
+    'api/*',         // API 路由(使用 Token 认证)
+    'shopapi/*',     // 商家 API
+    'pay/*',         // 支付回调
+    'webhook/*',     // 第三方回调
 ]</code></div>
 
         <h3>缓存控制配置</h3>
         <div class="code-block"><code>'no_cache_patterns' =&gt; [
-    '/admin/',      // 管理后台
-    '/merchant/',       // 商家后台
-    '/api/member/', // 会员相关 API
-    '/api/order/',  // 订单相关 API
+    '/admin/',       // 管理后台
+    '/shop/',        // 商家后台
+    '/api/member/',  // 会员相关 API
+    '/api/order/',   // 订单相关 API
 ]</code></div>
 
         <h3>XSS 过滤白名单配置</h3>
@@ -456,16 +547,33 @@ class User extends Controller
     'article_content',  // 文章内容
     'description',      // 描述字段
 ]</code></div>
+        
+        <h3>Host Header 验证配置</h3>
+        <div class="code-block"><code>'allowed_hosts' =&gt; [
+    'www.yourdomain.com',
+    'admin.yourdomain.com',
+    'api.yourdomain.com',
+],
+'host_strict_mode' =&gt; true,  // 严格模式</code></div>
+
+        <h3>HTTPS 强制跳转配置</h3>
+        <div class="code-block"><code>'force_https' =&gt; env('FORCE_HTTPS', false),  // 生产环境设为 true
+'hsts' =&gt; [
+    'max_age' =&gt; 31536000,          // 1 年
+    'include_subdomains' =&gt; true,   // 包含子域名
+    'preload' =&gt; false,             // 预加载
+]</code></div>
 
         <h2>⚠️ 注意事项</h2>
         
         <div class="warning">
-            <strong>⚠️ 重要:</strong>
+            <strong>⚠️ 中间件执行顺序:</strong>
             <ul>
-                <li>中间件的执行顺序很重要,请按照推荐顺序配置</li>
-                <li>HTTPS 强制跳转中间件应该放在最前面</li>
-                <li>错误信息脱敏中间件应该放在最后面</li>
-                <li>生产环境务必启用 <code>force_https</code> 和 <code>sanitize_errors</code></li>
+                <li><strong>顺序至关重要:</strong> 中间件按照配置顺序依次执行,错误的顺序可能导致安全防护失效</li>
+                <li><strong>请求验证优先:</strong> HTTPS 跳转、Host 验证等应该放在最前面,确保请求来源合法</li>
+                <li><strong>输入过滤居中:</strong> 在路由解析后、业务逻辑前进行输入过滤</li>
+                <li><strong>响应处理靠后:</strong> 安全响应头、缓存控制等应该在业务逻辑执行后添加</li>
+                <li><strong>错误脱敏最后:</strong> 错误信息脱敏中间件必须放在最后,确保所有错误都被处理</li>
             </ul>
         </div>
 
@@ -475,6 +583,7 @@ class User extends Controller
                 <li>所有 POST/PUT/DELETE 请求都需要 CSRF Token</li>
                 <li>API 路由通常使用 Token 认证,可以排除 CSRF 验证</li>
                 <li>支付回调等第三方接口无法携带 CSRF Token,需要排除</li>
+                <li>登录成功后建议刷新 CSRF Token,防止会话固定攻击</li>
             </ul>
         </div>
 
@@ -482,8 +591,19 @@ class User extends Controller
             <strong>⚠️ CORS 配置:</strong>
             <ul>
                 <li>只添加可信的域名到白名单</li>
-                <li>不要使用通配符 <code>*</code></li>
+                <li>不要使用通配符 <code>*</code>,这会导致安全风险</li>
                 <li>开发环境的域名应该通过 <code>env('APP_DEBUG')</code> 条件添加</li>
+                <li>确保正确处理 OPTIONS 预检请求</li>
+            </ul>
+        </div>
+        
+        <div class="warning">
+            <strong>⚠️ 生产环境配置:</strong>
+            <ul>
+                <li>务必启用 <code>force_https = true</code> 强制 HTTPS</li>
+                <li>务必启用 <code>sanitize_errors = true</code> 脱敏错误信息</li>
+                <li>配置正确的 <code>allowed_hosts</code> 白名单</li>
+                <li>定期检查安全日志,及时发现异常访问</li>
             </ul>
         </div>
 

@@ -2,10 +2,11 @@
 /**
  * 安全中间件使用示例
  * 
- * @author 北里闻箫
- * @date 2026-01-14
+ * @author 北里闻箫(beiliwenxiao)
+ * @date 2026-01-15
  * @blog https://blog.csdn.net/beiliwenxiao
- * @repository https://gitee.com/coderaaa/third-level-insurance-helper
+ * @repository https://github.com/beiliwenxiao/third-level-insurance-helper
+ * @repository1 https://gitee.com/coderaaa/third-level-insurance-helper
  * 
  * 本文件展示如何在 ThinkPHP 6.x 项目中配置和使用安全中间件
  */
@@ -67,7 +68,7 @@ return [
     \app\middleware\HttpsRedirectMiddleware::class,           // 1. HTTPS 强制跳转
     \app\middleware\HostHeaderValidationMiddleware::class,    // 2. Host Header 验证
     \app\middleware\HttpRequestNormalizationMiddleware::class,// 3. HTTP 请求规范化
-    \app\middleware\UrlPathValidation::class,                 // 4. URL 路径验证
+    \app\middleware\UrlPathValidationMiddleware::class,       // 4. URL 路径验证
     \app\middleware\InputFilterMiddleware::class,             // 5. 输入过滤
     \app\middleware\CorsMiddleware::class,                    // 6. CORS 跨域
     \app\middleware\CsrfMiddleware::class,                    // 7. CSRF 防护
