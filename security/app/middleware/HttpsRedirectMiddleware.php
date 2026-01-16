@@ -101,8 +101,9 @@ class HttpsRedirectMiddleware
         $httpsUrl = 'https://' . $request->host() . $request->url();
         
         // 保留查询参数
-        $queryString = $request->query();
-        if (!empty($queryString)) {
+        // ThinkPHP 6 的 query() 方法需要传入 true 参数才返回数组
+        $queryString = $request->query(true);
+        if (!empty($queryString) && is_array($queryString)) {
             $httpsUrl .= '?' . http_build_query($queryString);
         }
         
