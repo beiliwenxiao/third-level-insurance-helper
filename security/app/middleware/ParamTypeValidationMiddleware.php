@@ -93,8 +93,32 @@ class ParamTypeValidationMiddleware
         // 获取所有请求参数
         $params = $request->param();
         
-        // 自动转换整数参数
-        $this->convertIntegerParams($params, $request);
+        // 自动转换整数参数（收集需要转换的参数）
+        $postUpdates = $this->convertIntegerParams($params, $request);
+        
+        // 将转换后的参数更新到 POST 和 GET 数据中
+        if (!empty($postUpdates)) {
+            $post = $request->post();
+            $get = $request->get();
+            $postChanged = false;
+            $getChanged = false;
+            foreach ($postUpdates as $key => $value) {
+                if (is_array($post) && array_key_exists($key, $post)) {
+                    $post[$key] = $value;
+                    $postChanged = true;
+                }
+                if (is_array($get) && array_key_exists($key, $get)) {
+                    $get[$key] = $value;
+                    $getChanged = true;
+                }
+            }
+            if ($postChanged) {
+                $request->withPost($post);
+            }
+            if ($getChanged) {
+                $request->withGet($get);
+            }
+        }
         
         // 应用路由特定的验证规则
         $this->applyRouteRules($request);
@@ -107,10 +131,11 @@ class ParamTypeValidationMiddleware
      *
      * @param array $params
      * @param \think\Request $request
-     * @return void
+     * @return array 需要更新的参数键值对
      */
     protected function convertIntegerParams($params, $request)
     {
+        $updates = [];
         foreach ($params as $key => $value) {
             // 跳过数组和对象
             if (is_array($value) || is_object($value)) {
@@ -127,10 +152,10 @@ class ParamTypeValidationMiddleware
                     $this->logSuspiciousParam($request, $key, $originalValue, $convertedValue);
                 }
                 
-                // 更新请求参数
-                $request->withInput($key, $convertedValue);
+                $updates[$key] = $convertedValue;
             }
         }
+        return $updates;
     }
     
     /**
@@ -176,6 +201,11 @@ class ParamTypeValidationMiddleware
      */
     protected function validateParams($request, $rules)
     {
+        $post = $request->post();
+        $get = $request->get();
+        $postChanged = false;
+        $getChanged = false;
+
         foreach ($rules as $param => $rule) {
             $value = $request->param($param);
             
@@ -188,15 +218,41 @@ class ParamTypeValidationMiddleware
             $ruleArray = explode('|', $rule);
             
             foreach ($ruleArray as $singleRule) {
-                if (!$this->validateSingleRule($value, $singleRule, $param, $request)) {
+                $result = $this->validateSingleRule($value, $singleRule, $param);
+                if ($result === false) {
                     // 验证失败，记录日志
                     $this->logValidationFailure($request, $param, $value, $singleRule);
                     
                     // 设置为默认值
-                    $request->withInput($param, $this->getDefaultValue($singleRule));
+                    $defaultValue = $this->getDefaultValue($singleRule);
+                    if (is_array($post) && array_key_exists($param, $post)) {
+                        $post[$param] = $defaultValue;
+                        $postChanged = true;
+                    }
+                    if (is_array($get) && array_key_exists($param, $get)) {
+                        $get[$param] = $defaultValue;
+                        $getChanged = true;
+                    }
                     break;
+                } elseif ($result !== true && $result !== null) {
+                    // validateSingleRule 返回了转换后的值
+                    if (is_array($post) && array_key_exists($param, $post)) {
+                        $post[$param] = $result;
+                        $postChanged = true;
+                    }
+                    if (is_array($get) && array_key_exists($param, $get)) {
+                        $get[$param] = $result;
+                        $getChanged = true;
+                    }
                 }
             }
+        }
+
+        if ($postChanged) {
+            $request->withPost($post);
+        }
+        if ($getChanged) {
+            $request->withGet($get);
         }
     }
     
@@ -206,18 +262,16 @@ class ParamTypeValidationMiddleware
      * @param mixed $value
      * @param string $rule
      * @param string $param
-     * @param \think\Request $request
-     * @return bool
+     * @return bool|int false表示验证失败，true表示通过，int表示转换后的值
      */
-    protected function validateSingleRule($value, $rule, $param, $request)
+    protected function validateSingleRule($value, $rule, $param)
     {
         // 整数类型验证
         if ($rule === 'integer') {
             if (!is_numeric($value)) {
                 return false;
             }
-            $request->withInput($param, intval($value));
-            return true;
+            return intval($value);
         }
         
         // 最小值验证
